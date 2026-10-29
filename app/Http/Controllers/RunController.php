@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RunDifficulty;
 use App\Enums\RunStatus;
 use App\Http\Requests\StoreRunRequest;
 use App\Http\Resources\RunEventResource;
@@ -43,7 +44,11 @@ class RunController extends Controller
 
     public function store(StoreRunRequest $request, Pipeline $pipeline, BackgroundLauncher $launcher): RedirectResponse
     {
-        $run = $pipeline->start(Project::findOrFail($request->integer('project_id')), $request->string('prompt')->trim()->value());
+        $run = $pipeline->start(
+            Project::findOrFail($request->integer('project_id')),
+            $request->string('prompt')->trim()->value(),
+            $request->enum('difficulty', RunDifficulty::class),
+        );
 
         try {
             $launcher->launch($run, ['pipeline:run', '--run='.$run->id]);

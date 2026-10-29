@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RunDifficulty;
 use App\Enums\RunStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\RunFactory;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $project_id
  * @property string $prompt
+ * @property RunDifficulty|null $difficulty
  * @property string|null $branch
  * @property RunStatus $status
  * @property string|null $failed_check
@@ -43,7 +45,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Project $project
  */
 #[Fillable([
-    'project_id', 'prompt', 'branch', 'status', 'failed_check', 'fix_attempts', 'stop_reason', 'error',
+    'project_id', 'prompt', 'difficulty', 'branch', 'status', 'failed_check', 'fix_attempts', 'stop_reason', 'error',
     'model', 'worktree_path', 'base_commit', 'result_commit', 'pushed', 'merged', 'plan_session_id', 'build_session_id',
     'pid', 'input_tokens', 'output_tokens', 'cache_creation_tokens', 'cache_read_tokens', 'cost_usd',
     'duration_ms', 'started_at', 'finished_at',
@@ -134,6 +136,7 @@ class Run extends Model
     {
         return [
             'status' => RunStatus::class,
+            'difficulty' => RunDifficulty::class,
             'pushed' => 'boolean',
             'merged' => 'boolean',
             'fix_attempts' => 'integer',

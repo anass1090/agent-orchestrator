@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Phase;
+use App\Enums\RunDifficulty;
 use App\Enums\RunStatus;
 use App\Enums\StepStatus;
 use App\Models\Project;
@@ -93,8 +94,17 @@ it('marks the run as an error when it cannot be launched', function () {
     expect(Run::sole())->status->toBe(RunStatus::Error)->error->toBe('php not found');
 });
 
+it('stores the difficulty chosen for a run', function () {
+    $project = Project::factory()->create();
+    $this->mock(BackgroundLauncher::class)->shouldReceive('launch');
+
+    $this->post('/runs', ['project_id' => $project->id, 'prompt' => 'Voeg een CSV-export toe', 'difficulty' => 'hard']);
+
+    expect(Run::sole()->difficulty)->toBe(RunDifficulty::Hard);
+});
+
 it('validates the run form', function () {
-    $this->post('/runs', ['prompt' => 'kort'])->assertSessionHasErrors(['project_id', 'prompt']);
+    $this->post('/runs', ['prompt' => 'kort', 'difficulty' => 'impossible'])->assertSessionHasErrors(['project_id', 'prompt', 'difficulty']);
 });
 
 it('launches the real detached command', function () {

@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { metrics } from '@/routes';
 import { index as connections } from '@/routes/connections';
 import { index as projects } from '@/routes/projects';
 import { index as runs } from '@/routes/runs';
@@ -20,6 +21,9 @@ export default function AppLayout({
                 <strong className="mr-4">Pipeline</strong>
                 <Link href={runs()} className="hover:underline">
                     Runs
+                </Link>
+                <Link href={metrics()} className="hover:underline">
+                    Metrics
                 </Link>
                 <Link href={projects()} className="hover:underline">
                     Projecten

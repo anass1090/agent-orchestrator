@@ -33,6 +33,7 @@ type Props = {
 };
 
 const ALL = 'all';
+const NONE = 'none';
 
 export default function RunsIndex({
     runs,
@@ -224,6 +225,7 @@ function NewRunForm({
     const { data, setData, submit, processing, errors } = useForm({
         project_id: String(selected ?? projects[0].id),
         prompt: '',
+        difficulty: '',
     });
 
     const onSubmit = (event: FormEvent) => {
@@ -272,6 +274,32 @@ function NewRunForm({
                 />
                 {errors.prompt && (
                     <p className="text-sm text-destructive">{errors.prompt}</p>
+                )}
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="difficulty">Moeilijkheid</Label>
+                <Select
+                    value={data.difficulty || NONE}
+                    onValueChange={(value) =>
+                        setData('difficulty', value === NONE ? '' : value)
+                    }
+                >
+                    <SelectTrigger id="difficulty">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={NONE}>Geen categorie</SelectItem>
+                        <SelectItem value="easy">Makkelijk</SelectItem>
+                        <SelectItem value="medium">Middel</SelectItem>
+                        <SelectItem value="hard">Moeilijk</SelectItem>
+                        <SelectItem value="extreme">Extreem</SelectItem>
+                    </SelectContent>
+                </Select>
+                {errors.difficulty && (
+                    <p className="text-sm text-destructive">
+                        {errors.difficulty}
+                    </p>
                 )}
             </div>
 

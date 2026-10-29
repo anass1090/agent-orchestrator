@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\RunDifficulty;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRunRequest extends FormRequest
 {
@@ -25,6 +27,7 @@ class StoreRunRequest extends FormRequest
         return [
             'project_id' => ['required', 'exists:projects,id'],
             'prompt' => ['required', 'string', 'min:10'],
+            'difficulty' => ['nullable', Rule::enum(RunDifficulty::class)],
         ];
     }
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\GithubConnectController;
 use App\Http\Controllers\GithubCredentialsController;
 use App\Http\Controllers\GithubDisconnectController;
 use App\Http\Controllers\GithubRepositoriesController;
+use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RunController;
 use App\Http\Controllers\RunEventPayloadController;
@@ -28,6 +29,8 @@ Route::post('/runs/{run}/stop', RunStopController::class)->name('runs.stop');
 Route::get('/runs/{run}/events/{event:sequence}/payload', RunEventPayloadController::class)->name('runs.events.payload');
 Route::get('/runs/{run}/files/{path}', RunFileController::class)->where('path', '.*')->name('runs.files');
 Route::delete('/runs/{run}', [RunController::class, 'destroy'])->name('runs.destroy');
+
+Route::get('/metrics', MetricsController::class)->name('metrics');
 
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::post('/projects/from-github', [ProjectController::class, 'storeFromGithub'])->name('projects.store-from-github');

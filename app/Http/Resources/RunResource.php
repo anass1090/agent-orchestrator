@@ -26,6 +26,7 @@ class RunResource extends JsonResource
         return [
             'id' => $this->id,
             'prompt' => $this->prompt,
+            'difficulty' => $this->difficulty?->value,
             'status' => $this->status->value,
             'busy' => $busy,
             'can_stop' => $this->status === RunStatus::Running && $this->hasLiveProcess(),

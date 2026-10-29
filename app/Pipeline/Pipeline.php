@@ -3,6 +3,7 @@
 namespace App\Pipeline;
 
 use App\Enums\Phase;
+use App\Enums\RunDifficulty;
 use App\Enums\RunStatus;
 use App\Enums\StepStatus;
 use App\Models\Project;
@@ -38,10 +39,11 @@ class Pipeline
      * so whatever an older run with the same id left behind (plan.md,
      * console.log, streams) is cleared rather than shown as this run's.
      */
-    public function start(Project $project, string $prompt): Run
+    public function start(Project $project, string $prompt, ?RunDifficulty $difficulty = null): Run
     {
         $run = $project->runs()->create([
             'prompt' => $prompt,
+            'difficulty' => $difficulty,
             'status' => RunStatus::Pending,
         ]);
 

@@ -13,6 +13,7 @@ export type Step = {
 export type Run = {
     id: number;
     prompt: string;
+    difficulty: string | null;
     status: string;
     busy: boolean;
     can_stop: boolean;
