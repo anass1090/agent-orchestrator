@@ -260,12 +260,21 @@ class Pipeline
 
     /**
      * Try to fold the pushed run branch straight into the project's base
-     * branch. Left skipped, never failed, when there was nothing to push or
-     * the merge conflicts: either way a human needs to look at it.
+     * branch. Only a run that passed every check is merged; a failed or
+     * broken-off run stays on its pushed branch. Left skipped, never failed,
+     * when the run did not succeed, there was nothing to push or the merge
+     * conflicts: either way a human needs to look at it.
      */
     public function merge(Run $run): void
     {
         $this->step($run, Phase::Merge, 0, function (RunStep $step) use ($run) {
+            if ($run->status !== RunStatus::Succeeded) {
+                $step->status = StepStatus::Skipped;
+                $step->error = "Run did not succeed ({$run->status->value}); {$run->branch} is left unmerged";
+
+                return;
+            }
+
             if (! $run->pushed) {
                 $step->status = StepStatus::Skipped;
                 $step->error = 'Branch was not pushed';

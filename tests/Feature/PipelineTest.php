@@ -145,6 +145,25 @@ it('stops early when a fix leaves the same failure behind', function () {
         ->and($run->fix_attempts)->toBe(1);
 });
 
+it('pushes a failed run but never merges it into the base branch', function () {
+    ($this->scenario)([$this->plan, [], ['write' => ['other.txt' => 'x']], []]);
+
+    $run = runPipeline($this->project);
+    $merge = $run->steps()->where('phase', Phase::Merge)->sole();
+
+    expect($run->status)->toBe(RunStatus::Failed)
+        ->and($run->pushed)->toBeTrue()
+        ->and($run->merged)->toBeFalse()
+        ->and($merge->status)->toBe(StepStatus::Skipped)
+        ->and($merge->error)->toContain('did not succeed');
+
+    $branchFiles = Process::path($this->tmp.'/remote.git')->run(['git', 'ls-tree', '--name-only', '-r', $run->branch])->output();
+    $mainFiles = Process::path($this->tmp.'/remote.git')->run(['git', 'ls-tree', '--name-only', '-r', 'main'])->output();
+
+    expect($branchFiles)->toContain('other.txt')
+        ->and($mainFiles)->not->toContain('other.txt');
+});
+
 it('gives up after the maximum number of fix attempts', function () {
     config(['pipeline.checks.tests' => ['php', '-r', 'echo "attempt ".uniqid(); exit(1);']]);
     ($this->scenario)([$this->plan, [], [], [], []]);
