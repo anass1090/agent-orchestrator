@@ -91,6 +91,22 @@ it('disconnects the github connection when the push itself fails with an auth er
     app(Worktree::class)->push($this->run, $this->step);
 })->throws(CommandFailed::class, 'GitHub-token is ongeldig of ingetrokken; opnieuw verbinden via Connections.');
 
+it('explains a push rejected for touching workflows without the workflow scope', function () {
+    Process::fake([
+        '*remote get-url*' => Process::result(),
+        '*push*' => Process::result(errorOutput: '! [remote rejected] pipeline/run-1 (refusing to allow an OAuth App to create or update workflow `.github/workflows/tests.yml` without `workflow` scope)', exitCode: 1),
+    ]);
+
+    try {
+        app(Worktree::class)->push($this->run, $this->step);
+        $this->fail('Expected a CommandFailed exception.');
+    } catch (CommandFailed $e) {
+        expect($e->getMessage())->toContain('workflow-scope');
+    }
+
+    expect(GithubConnection::current()?->connected())->toBeTrue();
+});
+
 it('fails the push normally, without disconnecting, for an unrelated git failure', function () {
     Process::fake([
         '*remote get-url*' => Process::result(),

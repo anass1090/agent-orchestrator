@@ -51,9 +51,19 @@ export default defineConfig({
             clientPort: vitePort,
         },
         // Keep Vite's Host-header allowlist on (avoids DNS rebinding), just
-        // extended with this machine's Tailscale IP so other tailnet devices
-        // can reach the dev server too.
-        allowedHosts: ['localhost', '127.0.0.1', '100.73.207.63'],
+        // extended with the Tailscale addresses (and whatever VITE_HMR_HOST
+        // is set to) so other tailnet devices can reach the dev server too.
+        allowedHosts: [
+            ...new Set(['localhost', '127.0.0.1', '100.73.207.63', hmrHost]),
+        ],
+        // The page itself is served by Laravel on another port of the same
+        // host, so its scripts are cross-origin requests to this server; let
+        // that host load them (Vite only allows localhost by default).
+        cors: {
+            origin: new RegExp(
+                `^https?://(localhost|127\\.0\\.0\\.1|${hmrHost.replaceAll('.', '\\.')})(:\\d+)?$`,
+            ),
+        },
         watch: {
             ignored: [
                 '**/.agents/**',

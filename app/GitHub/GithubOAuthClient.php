@@ -17,7 +17,8 @@ class GithubOAuthClient
         return 'https://github.com/login/oauth/authorize?'.http_build_query([
             'client_id' => GithubConnection::current()?->client_id,
             'redirect_uri' => $this->redirectUri(),
-            'scope' => 'repo',
+            // workflow: without it GitHub rejects any push that touches .github/workflows.
+            'scope' => 'repo workflow',
             'state' => $state,
         ]);
     }

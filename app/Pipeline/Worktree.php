@@ -434,6 +434,10 @@ class Worktree
             return;
         }
 
+        if (str_contains($result->errorOutput(), 'without `workflow` scope')) {
+            throw new CommandFailed('GitHub weigert de push: de run wijzigt .github/workflows en het token mist de workflow-scope; opnieuw verbinden via Connections.');
+        }
+
         if ($this->looksLikeAuthFailure($result->errorOutput())) {
             GithubConnection::current()?->disconnect();
 

@@ -11,7 +11,7 @@ use RuntimeException;
 
 /**
  * Drives `claude auth login` from the web UI instead of a shell: the CLI
- * prints an Anthropic-hosted authorize URL and then blocks reading a pasted
+ * prints an Anthropic-hosted authorized URL and then blocks reading a pasted
  * code from stdin, so we start it detached with its stdin wired to a FIFO,
  * capture the URL from its log, and later write the pasted code to that FIFO.
  */
@@ -23,7 +23,7 @@ class ClaudeAuthenticator
     public function status(): array
     {
         $result = Process::run([config('pipeline.claude.binary'), 'auth', 'status', '--json']);
-        $decoded = json_decode($result->output(), true);
+        $decoded = json_decode(json: $result->output(), associative: true);
         $status = is_array($decoded) ? $decoded : ['loggedIn' => false];
 
         $status['attempt_alive'] = ClaudeLogin::current()->hasLiveProcess();
@@ -131,9 +131,9 @@ class ClaudeAuthenticator
                 return $matches[1];
             }
 
-            usleep(150_000);
+            usleep(microseconds: 150_000);
         }
 
-        throw new RuntimeException('Claude Code liet geen inlog-URL zien binnen de tijd.');
+        throw new RuntimeException(message: 'Claude Code liet geen inlog-URL zien binnen de tijd.');
     }
 }
